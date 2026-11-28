@@ -93,9 +93,25 @@ Similarly, you can customize which record types are available when editing rever
 'reverse_record_types' => ['PTR', 'NS', 'SOA', 'TXT', 'CNAME'],
 ```
 
+### Lists Limit Saves Too (v4.6.0)
+
+From 4.6.0 a configured list also limits what a save accepts, not only what the type picker shows.
+A new record, or new content, of a type outside the list for that kind of zone is refused with
+"Invalid record type." on the web pages, in API v2 and in change requests. SOA and the DNSSEC
+types are always accepted.
+
+Records stored before you narrowed a list stay editable: a change to TTL, priority, disabled state
+or comment saves as long as the type and content stay the same. They can also be deleted. Before
+4.6.0 the lists only filtered the type picker.
+
 ## Zone Templates
 
 When editing zone templates, Poweradmin will automatically show the combined list of both `domain_record_types` and `reverse_record_types` to ensure all potential record types for template use are available. If only one of the two is set, the other contributes only its common default set (not the longer default list).
+
+From 4.6.0 a template record must have a type from that combined list. Applying a template, or
+creating a zone from one, skips template records whose type the zone's list refuses (the apex SOA
+and NS are always written), and the zone edit page names them. Re-applying a template keeps the
+records of such a type that it wrote earlier.
 
 ## Pinning Popular Record Types to the Top (4.4.0)
 
