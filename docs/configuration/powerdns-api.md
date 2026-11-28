@@ -315,7 +315,7 @@ Until PowerDNS fixes this, edit these records with `pdnsutil`, for example:
 pdnsutil rrset replace example.com. txt.example.com. TXT 3600 '"a\\b"'
 ```
 
-PowerDNS Auth 5.1.5 does not contain the fix yet.
+PowerDNS Auth 5.1.7 and earlier 5.1.x releases still have the bug. The fix is in 5.2.0, first released in 5.2.0-alpha1.
 
 ### Known Issue: LUA Records Refused on PowerDNS Auth 5.1
 
