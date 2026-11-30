@@ -201,7 +201,7 @@ forwarding the header to PHP - see the nginx example in
 | `401 Unauthorized` | No credentials, or bad credentials | Header name, key value, account is active |
 | `400 Bad Request` | Invalid body or query parameter | The `message` field names the problem |
 | `403 Forbidden` | Authenticated but lacks permission, or the API is turned off | The owning user's permission template, the key's restrictions, and `api.enabled` (when it is `false` every `/api/v2` request answers `403` "The API feature is disabled in the system configuration.") |
-| `404 Not Found` | Often a resource that the user cannot see | Permissions can mask resources as missing |
+| `404 Not Found` | The resource does not exist, or the user cannot see it | A zone the key's owner cannot view answers `404` "Zone not found", the same as a missing zone (since 4.6.0). A zone the owner can view but not change still answers `403`. |
 | `405 Method Not Allowed` | The path does not support that HTTP method | The `Allow` response header lists the supported methods |
 
 ## Next steps
