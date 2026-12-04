@@ -89,10 +89,123 @@ From 4.5.2 and 4.6.0 the same limit applies to the code asked for when a user di
 
 ## IP Address Management
 
-These lists only affect the account lockout. They are not an access control for the application: they do not restrict pages, established sessions, API keys, dynamic DNS, OIDC or SAML sign-in. Use the web server or a firewall to restrict who can reach Poweradmin.
+These lists only affect the account lockout. They are not an access control for the application: they do not restrict pages, established sessions, API keys, dynamic DNS, OIDC or SAML sign-in. Use the web server or a firewall to restrict who can reach Poweradmin, see [Restricting Access by IP or Country](#restricting-access-by-ip-or-country).
 
 - **whitelist_ip_addresses**: IP addresses that are never locked out after failed password logins. It does not exempt the second factor. Takes priority over blacklist. Supports IPs, CIDRs, and wildcards. Default: `[]`
 - **blacklist_ip_addresses**: IP addresses whose password and second-factor login attempts are always refused as locked. Supports IPs, CIDRs, and wildcards. Default: `[]`. For the password stage the blacklist is only checked when `enable_lockout` is `true`, so with lockout off (the default) it has no effect there. The second-factor check does not depend on `enable_lockout`.
+
+## Restricting Access by IP or Country
+
+Poweradmin has no built-in access control by address or country. Set it up on the web server, reverse proxy or CDN in front of Poweradmin. The examples below allow the web interface only from listed networks or countries, and leave the API and dynamic DNS paths open for automation clients that call from elsewhere. Remove those exemptions if your clients also come from the allowed networks.
+
+Private and loopback addresses have no country, so allow them by IP. If a proxy sits in front of Poweradmin, list it in `security.trusted_proxies` so logs and the lockout see the real client address.
+
+The examples match the original request line, not the rewritten one, because Poweradmin routes every page through `index.php` and a rule on the rewritten path would block or allow everything. If Poweradmin runs under a subdirectory, add it to the exempt paths (`/poweradmin/api/` instead of `/api/`).
+
+### nginx
+
+IP ranges only:
+
+```nginx
+# http {} context
+geo $poweradmin_ip_allowed {
+    default        0;
+    127.0.0.0/8    1;
+    10.0.0.0/8     1;
+    192.168.0.0/16 1;
+    203.0.113.0/24 1;   # office
+}
+
+map $request_uri $poweradmin_exempt {
+    default                   0;
+    ~^/api/                   1;
+    ~^/dynamic_update\.php    1;
+    ~^/nic/update             1;
+}
+
+map "$poweradmin_ip_allowed$poweradmin_exempt" $poweradmin_block {
+    default 1;
+    ~1      0;
+}
+
+# server {} context
+if ($poweradmin_block) {
+    return 403;
+}
+```
+
+Countries, with the [ngx_http_geoip2_module](https://github.com/leev/ngx_http_geoip2_module) and a country database (see [Country Databases](#country-databases)):
+
+```nginx
+# http {} context, together with the geo and $poweradmin_exempt blocks above
+geoip2 /usr/share/GeoIP/GeoLite2-Country.mmdb {
+    $geoip2_country_code country iso_code;
+}
+
+map $geoip2_country_code $poweradmin_country_allowed {
+    default 0;
+    LT      1;
+    DE      1;
+}
+
+map "$poweradmin_ip_allowed$poweradmin_country_allowed$poweradmin_exempt" $poweradmin_block {
+    default 1;
+    ~1      0;
+}
+```
+
+### Apache
+
+IP ranges only, in the virtual host:
+
+```apache
+<Location "/">
+    <RequireAny>
+        Require ip 127.0.0.0/8 10.0.0.0/8 192.168.0.0/16 203.0.113.0/24
+        Require expr "%{THE_REQUEST} =~ m#^\S+ /(api/|dynamic_update\.php|nic/update)#"
+    </RequireAny>
+</Location>
+```
+
+Countries, with [mod_maxminddb](https://github.com/maxmind/mod_maxminddb):
+
+```apache
+MaxMindDBEnable On
+MaxMindDBFile COUNTRY_DB /usr/share/GeoIP/GeoLite2-Country.mmdb
+MaxMindDBEnv MM_COUNTRY_CODE COUNTRY_DB/country/iso_code
+SetEnvIf MM_COUNTRY_CODE ^(LT|DE)$ PoweradminCountryAllowed
+
+<Location "/">
+    <RequireAny>
+        Require ip 127.0.0.0/8 10.0.0.0/8 192.168.0.0/16
+        Require env PoweradminCountryAllowed
+        Require expr "%{THE_REQUEST} =~ m#^\S+ /(api/|dynamic_update\.php|nic/update)#"
+    </RequireAny>
+</Location>
+```
+
+### Cloudflare
+
+Add a WAF custom rule with the action **Block**:
+
+```
+(not ip.src.country in {"LT" "DE"}
+ and not starts_with(http.request.uri.path, "/api/")
+ and http.request.uri.path ne "/dynamic_update.php"
+ and http.request.uri.path ne "/nic/update")
+```
+
+The rule only helps if the origin accepts traffic from Cloudflare alone. Otherwise a client can reach the server directly and skip it.
+
+### Country Databases
+
+The nginx and Apache modules read a local MaxMind-format (`.mmdb`) country database. Free options:
+
+- [MaxMind GeoLite2 Country](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data): free account and licence key, updated with [geoipupdate](https://github.com/maxmind/geoipupdate)
+- [DB-IP IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite): CC BY 4.0, no account, monthly download
+- [IPinfo Lite](https://ipinfo.io/lite): free token, daily updates
+
+Country data goes out of date as address blocks change hands, so schedule updates (a cron job or the `geoipupdate` container) and reload the web server afterwards.
 
 ## Example Configuration
 
@@ -170,7 +283,7 @@ return [
 2. Use a strong password hashing algorithm (bcrypt or argon2id)
 3. Enable account lockout in production: `enable_lockout` is off by default, and `username_attempts` caps
    failures per account across addresses (see [Account Lockout](#account-lockout))
-4. Restrict admin access by IP at the web server or firewall. The lockout whitelist does not do this
+4. Restrict admin access by IP at the web server or firewall (see [Restricting Access by IP or Country](#restricting-access-by-ip-or-country)). The lockout whitelist does not do this
 5. Enable both login and global token validation to prevent CSRF attacks
 6. Use HTTPS for all production deployments
 7. Regularly update Poweradmin to get the latest security fixes
