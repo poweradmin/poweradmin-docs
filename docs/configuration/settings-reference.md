@@ -308,6 +308,8 @@ Override any of them in `config/settings.php`; see [Basic Configuration](basic.m
 | `pdns_api.key` {#setting-pdns-api-key} | `''` | PowerDNS API key | 3.7.0 |
 | `pdns_api.server_name` {#setting-pdns-api-server-name} | `'localhost'` | PowerDNS server name used in API calls | 4.0.0 |
 | `pdns_api.timeout` {#setting-pdns-api-timeout} | `10` | PowerDNS API request timeout in seconds | 4.4.0 |
+| `pdns_api.large_zone_threshold` {#setting-pdns-api-large-zone-threshold} | `0` | API backend: zones with more records than this open on a name lookup, not the full list; needs PowerDNS 5.2; 0 = off | 4.6.0 |
+| `pdns_api.large_zones` {#setting-pdns-api-large-zones} | `[]` | API backend: zones that always open on a name lookup, e.g. ['rpz.example.com']; needs PowerDNS 5.0 or later, and is the way to do it before 5.2 | 4.6.0 |
 | `pdns_api.webserver_username` {#setting-pdns-api-webserver-username} | `''` | PowerDNS webserver Basic Auth username (usually '#') | 4.0.3 |
 | `pdns_api.webserver_password` {#setting-pdns-api-webserver-password} | `''` | PowerDNS webserver Basic Auth password (for /metrics endpoint) | 4.0.3 |
 

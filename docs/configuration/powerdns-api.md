@@ -31,7 +31,9 @@ PowerDNS API settings are configured in the `config/settings.php` file under the
 | pdns_api.key | '' | The authentication key required for establishing a connection with the PowerDNS API | 3.7.0 |
 | pdns_api.display_name | PowerDNS | PowerDNS name to identify server in the interface | 4.0.0 |
 | pdns_api.server_name | localhost | PowerDNS server name used in API calls | 4.0.0 |
-| pdns_api.timeout | 10 | PowerDNS API request timeout in seconds. GET requests are retried once on transient failures; writes are not retried. | 4.4.0 |
+| pdns_api.timeout | 10 | PowerDNS API request timeout in seconds. GET requests are retried once on a server error or a refused connection, never after a timeout; writes are not retried. | 4.4.0 |
+| pdns_api.large_zones | [] | API backend: zones that always open on a name lookup instead of the full record list, e.g. `['rpz.example.com']`. Needs PowerDNS 5.0 or later. See [Very Large Zones](#very-large-zones) | 4.6.0 |
+| pdns_api.large_zone_threshold | 0 | API backend: zones with more records than this open on a name lookup. Needs PowerDNS 5.2 to count records cheaply; `0` turns it off | 4.6.0 |
 | dns.backend | sql | Backend mode: `sql` (database) or `api` (API only) | 4.3.0 |
 
 ## Configuration Example
@@ -294,6 +296,38 @@ primaries), never the records of each zone, and runs at most once per 5 minutes 
 PowerDNS works out zone by zone and which makes the response slower on large servers. New zones are added in a single
 transaction. The zone list page reads the same response, so on servers with tens of thousands of zones, raise
 `pdns_api.timeout` (default 10 seconds) if the list or the sync times out.
+
+### Very Large Zones *(v4.6.0+)* {#very-large-zones}
+
+The PowerDNS API has no paging: listing a zone means PowerDNS builds the whole zone as one JSON answer.
+For a zone with a million records or more this takes tens of seconds and several gigabytes of memory in
+PowerDNS, more than a page view can wait for.
+
+In API backend mode Poweradmin avoids that read where it can. Duplicate checks, the DNSSEC state and the serial
+are read without downloading the zone, record counts are shown only when PowerDNS can give them cheaply, and a request that timed out is not sent again.
+A zone that PowerDNS could not deliver is remembered for 15 minutes in the user's session; its edit page then
+opens on a **name lookup** instead of the full list. Enter a record name (relative to the zone or complete)
+and optionally a type, and the matching records appear in the normal table, where they can be edited and deleted.
+
+To open a zone on the name lookup from the first view, without the one slow read that teaches Poweradmin it is
+too large, list it in `pdns_api.large_zones`:
+
+```php
+'pdns_api' => [
+    'large_zones' => ['rpz.example.com'],
+],
+```
+
+With PowerDNS 5.2 or later, `pdns_api.large_zone_threshold` does the same for every zone above a record count.
+Docker: `PA_PDNS_API_LARGE_ZONES` (comma-separated) and `PA_PDNS_API_LARGE_ZONE_THRESHOLD`.
+
+Notes:
+
+- The name lookup needs PowerDNS 5.0 or later; older versions answer a one-name lookup by reading the whole zone.
+- Writes still go through PowerDNS, which handles a change to a very large zone slowly (several seconds per
+  change for a zone of about two million records). Raise `pdns_api.timeout` if saves time out.
+- The CNAME conflict check reports "cannot be checked" for such zones instead of reading them, and change
+  approval stores no zone snapshot when such a zone is deleted.
 
 ### Known Issue: Backslash Escapes on PowerDNS Auth 5.1
 
