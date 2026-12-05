@@ -309,6 +309,12 @@ exchange is what protects against it, and Poweradmin itself does not block it:
   it does not know, so a future algorithm can be entered by hand. Generating keys for it depends on
   PowerDNS.
 
+If you are writing a transition plan, for example under the
+[EU post-quantum roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography)
+(start by the end of 2026, high-risk use cases by the end of 2030), the list above is Poweradmin's part of the
+cryptography inventory. Planned work is tracked in
+[issue #1992](https://github.com/poweradmin/poweradmin/issues/1992).
+
 ## Multi-Factor Authentication (MFA)
 
 Poweradmin supports multi-factor authentication to add an extra layer of security:
