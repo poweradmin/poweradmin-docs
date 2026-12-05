@@ -304,6 +304,40 @@ Header always set Strict-Transport-Security "max-age=31536000"
 
 Add `includeSubDomains` only when every subdomain of the host is served over HTTPS.
 
+### TLS and post-quantum key exchange
+
+Current browsers and clients offer the hybrid key exchange group `X25519MLKEM768`. It protects traffic
+that is recorded today from being decrypted later by a quantum computer ("harvest now, decrypt
+later"). The Poweradmin Docker image serves plain HTTP, so the proxy that terminates TLS decides
+whether this group is used.
+
+- **nginx and Apache:** need to be built against OpenSSL 3.5 or newer, which supports the group and
+  offers it by default. Do not restrict the groups to a list that leaves it out. nginx uses
+  `ssl_ecdh_curve`, whose default `auto` uses the OpenSSL built-in list. To list groups yourself, include
+  the hybrid first:
+
+    ```nginx
+    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;
+    ```
+
+    ```apache
+    SSLOpenSSLConfCmd Groups X25519MLKEM768:X25519:prime256v1:secp384r1
+    ```
+
+- **Caddy:** enabled by default since 2.10.0.
+- **Traefik:** release notes list `X25519MLKEM768` from v3.5. The examples on this page pin `v3.3`;
+  use a newer tag if you want the hybrid group.
+
+To check what a server negotiates, run this with OpenSSL 3.5 or newer, or open the security tab in the
+browser developer tools:
+
+```bash
+openssl s_client -connect poweradmin.example.com:443 -groups X25519MLKEM768
+```
+
+LDAP, SMTP and database connections made by Poweradmin take their key exchange from the TLS library of
+the host (or container image) that runs PHP: OpenSSL in most cases, GnuTLS for LDAP on some distributions.
+
 ## Health endpoints *(v4.5.0+)*
 
 If you enable the health endpoints, restrict them at the proxy. They answer without a

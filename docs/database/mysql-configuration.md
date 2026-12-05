@@ -113,6 +113,10 @@ Poweradmin supports SSL/TLS encrypted connections to MySQL/MariaDB servers.
 
 ### Example: SSL without Verification (Self-Signed Certificates)
 
+Use this only as a fallback, for example with a self-signed certificate in a test setup. The
+connection is encrypted, but the server is not authenticated, so a man-in-the-middle can impersonate
+it. For production, use the example above with `ssl_verify` set to `true` and `ssl_ca`.
+
 ```php
 'database' => [
     'type' => 'mysql',

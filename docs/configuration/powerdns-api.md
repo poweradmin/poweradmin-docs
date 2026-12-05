@@ -168,6 +168,12 @@ return [
 ];
 ```
 
+> **Note:** The API key is sent with every request, so plain `http://` is only suitable when
+> Poweradmin and PowerDNS talk over loopback or a private network on the same host. The PowerDNS
+> documentation does not describe TLS for the API webserver. When the two are on different hosts, put
+> a TLS-terminating proxy (nginx or Caddy) or a tunnel in front of the PowerDNS API and use
+> `https://` in `url`.
+
 **Required:** when `dns.backend` is `api`, both `pdns_api.url` and `pdns_api.key` must be set. Otherwise Poweradmin fails on the first DNS operation with:
 
 ```
@@ -361,6 +367,8 @@ environment:
   PA_PDNS_API_URL: http://powerdns:8081
   PA_PDNS_API_KEY: your-api-key
 ```
+
+Plain HTTP is fine here when both containers share a private Docker network. Use `https://` if the URL crosses a network.
 
 ## Security Considerations
 
