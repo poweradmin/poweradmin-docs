@@ -75,6 +75,24 @@ Write the value in quotes. The PowerDNS API refuses an unquoted `ech` value with
 4.4.4, 4.5.2 and 4.6.0 Poweradmin adds the quotes itself when it saves the record. In SQL mode PowerDNS serves
 both forms the same way. Long values are fine: a 400-character key saves and is served unchanged.
 
+The PowerDNS API also refuses an `SVCB` or `HTTPS` target without its trailing dot. From 4.4.4,
+4.5.2 and 4.6.0 Poweradmin adds the dot in API backend mode, so `1 svc.example.com alpn=h2` is
+saved as `1 svc.example.com. alpn=h2`. SQL mode stores the target as typed.
+
+### AFSDB records
+
+The content of an `AFSDB` record is the subtype followed by the server's hostname:
+
+| Name | Type | Content |
+|---|---|---|
+| `example.com` | `AFSDB` | `1 afsdb1.example.com` |
+
+Subtype 1 is an AFS cell database server, subtype 2 a DCE authenticated name server. Until 4.6.0,
+4.5.2, 4.4.4, 4.3.8 and 4.2.9 Poweradmin stored the subtype in the priority field, which PowerDNS
+ignores for AFSDB, so those records could not be served (SQL mode) or saved (API backend mode).
+A hostname entered on its own still works and takes the subtype from the priority field, or 1.
+A record saved the old way is repaired when you edit it.
+
 ## Customizing Domain (Forward) Zone Record Types
 
 To customize which record types are available when editing forward zones:

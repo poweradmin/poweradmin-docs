@@ -79,6 +79,18 @@ that conflicts with another record, the zone keeps its records for that name and
 records for it are counted as failed. Earlier versions deleted the set first, so one bad line in the
 file could leave the zone without those records.
 
+### Record targets and the format line *(4.6.0, 4.5.2, 4.4.4)*
+
+The export writes the targets of ALIAS, SVCB, HTTPS and RP records as full names with a trailing
+dot, like CNAME and MX targets, and adds a `;; Format: 2` line to the file header. On import those
+targets are read like any other name in a zone file: a name without the trailing dot is relative
+to the zone (or to `$ORIGIN`).
+
+Files exported by earlier Poweradmin versions wrote these targets as full names without the dot.
+Zone Import recognises such a file by its header (a `;; Exported:` line and no `;; Format:` line)
+and keeps those targets as written, so an external ALIAS target such as `lb.example.net` is not
+turned into `lb.example.net.example.com`. Exports from other tools are read by the zone file rules.
+
 ### Record Comments *(v4.6.0+)*
 
 Zone files can carry Poweradmin record comments, so a zone keeps them when it is exported
