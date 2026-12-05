@@ -292,6 +292,7 @@ nav:
       - API Reference: api/reference.md
       - Authentication: api/authentication.md
       - Endpoints: api/endpoints.md
+      - Managing Zones as Code: api/infrastructure-as-code.md
 
   - Contributing:
       - Development Setup: contributing/development.md
