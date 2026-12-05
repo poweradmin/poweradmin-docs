@@ -288,6 +288,27 @@ return [
 6. Use HTTPS for all production deployments
 7. Regularly update Poweradmin to get the latest security fixes
 
+## Post-Quantum Readiness
+
+The near-term risk from quantum computers is traffic recorded today and decrypted later. TLS key
+exchange is what protects against it, and Poweradmin itself does not block it:
+
+- **Outbound connections** (PowerDNS API, OIDC and SAML providers, mail, LDAP) do not pin TLS
+  versions, ciphers or groups, so the TLS library of the host decides. The official Docker image ships
+  OpenSSL 3.5, and its HTTPS connections negotiate the hybrid group `X25519MLKEM768` with servers that
+  offer it.
+- **Browser connections** end at your reverse proxy, which decides the key exchange. See
+  [TLS and post-quantum key exchange](../installation/reverse-proxy.md#tls-and-post-quantum-key-exchange).
+- **PowerDNS API**: plain `http://` across a network has no key exchange to protect. Put a TLS proxy
+  or a tunnel in front of it (see [PowerDNS API](powerdns-api.md)).
+- **Passwords, API keys, TOTP secrets and session tokens** use hashing or symmetric cryptography
+  (bcrypt, argon2, HMAC, random tokens), which quantum computers do not break in practice.
+- **SAML and OIDC signatures** use RSA or ECDSA. No post-quantum standard exists for them yet.
+- **DNSSEC**: no post-quantum DNSSEC algorithm is standardized yet. From v4.6.0 Poweradmin accepts
+  algorithm numbers up to 254 in DNSKEY, CDNSKEY, DS, CDS and RKEY records, with a warning for numbers
+  it does not know, so a future algorithm can be entered by hand. Generating keys for it depends on
+  PowerDNS.
+
 ## Multi-Factor Authentication (MFA)
 
 Poweradmin supports multi-factor authentication to add an extra layer of security:
