@@ -87,7 +87,7 @@ Working through the API means:
 
 ## Algorithms, Key Sizes and Key Lifetime
 
-NIST SP 800-81r3 (March 2026) and RFC 8624 recommend ECDSA P-256 (algorithm 13), the default on the Add key page, or Ed25519 for new keys. RSA keys should use RSASHA256 or RSASHA512 with 2048 bits. RSASHA1 and RSASHA1-NSEC3-SHA1 are still offered so existing setups keep working. From 4.6.0 the form marks them as not recommended, and for RSA it suggests 2048 bits instead of 1024 or 2048.
+NIST SP 800-81r3 (March 2026) and RFC 9904 recommend ECDSA P-256 (algorithm 13), the default on the Add key page, or Ed25519 for new keys. RSA keys should use RSASHA256 with 2048 bits. RSASHA1, RSASHA1-NSEC3-SHA1 and RSASHA512 are not recommended for signing (RFC 9904) but are still offered so existing setups keep working. From 4.6.0 the add and import forms mark them as not recommended, the key list flags existing keys that use them or an older algorithm, and for RSA the form suggests 2048 bits instead of 1024 or 2048.
 
 PowerDNS does not roll keys on its own. SP 800-81r3 gives signing keys a lifetime of one to three years (following SP 800-57), so plan a rollover within that window. Where PowerDNS is set up with a hardware security module (PKCS#11), keep the KSK there. Store keys exported from Poweradmin with the same care.
 

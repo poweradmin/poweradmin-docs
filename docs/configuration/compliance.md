@@ -23,7 +23,7 @@ A short list for any production install, before the framework-specific settings 
 - Turn on account lockout, MFA for administrators, password rules and audit logging (see the table below).
 - Leave `api.basic_auth_enabled`, `api.docs_enabled` and `health.enabled` off unless you need them.
 - Outside Docker, make `config/settings.php` readable by the web server user but not writable by it.
-- For new DNSSEC keys use ECDSA P-256 or Ed25519, or RSA with 2048 bits (see [DNSSEC](dnssec.md#algorithms-key-sizes-and-key-lifetime)).
+- For new DNSSEC keys use ECDSA P-256 or Ed25519, or RSASHA256 with 2048 bits (see [DNSSEC](dnssec.md#algorithms-key-sizes-and-key-lifetime)).
 
 ## Requirements reachable by configuration
 
