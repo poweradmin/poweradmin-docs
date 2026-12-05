@@ -85,6 +85,12 @@ Working through the API means:
 
 > **Warning:** Leaving `pdns_api.url` or `pdns_api.key` empty does not fall back to a command-line tool. Poweradmin loads a no-op DNSSEC provider instead, and every DNSSEC action silently does nothing.
 
+## Algorithms, Key Sizes and Key Lifetime
+
+NIST SP 800-81r3 (March 2026) and RFC 8624 recommend ECDSA P-256 (algorithm 13), the default on the Add key page, or Ed25519 for new keys. RSA keys should use RSASHA256 or RSASHA512 with 2048 bits. RSASHA1 and RSASHA1-NSEC3-SHA1 are still offered so existing setups keep working. From 4.6.0 the form marks them as not recommended, and for RSA it suggests 2048 bits instead of 1024 or 2048.
+
+PowerDNS does not roll keys on its own. SP 800-81r3 gives signing keys a lifetime of one to three years (following SP 800-57), so plan a rollover within that window. Where PowerDNS is set up with a hardware security module (PKCS#11), keep the KSK there. Store keys exported from Poweradmin with the same care.
+
 ## PowerDNS Configuration
 
 DNSSEC processing is enabled per backend, not by a global switch - there is no `dnssec` setting in

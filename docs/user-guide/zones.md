@@ -338,4 +338,6 @@ Starting in v4.1.0, zone deletion uses two separate permissions:
 
 > **Warning:** Deleting a zone removes all its records permanently. This action cannot be undone. Make sure you have a backup or CSV export if you might need the data later.
 
+Deleting a zone does not change its delegation. If the zone was delegated to your name servers, also remove its NS records (and the DS record, for a signed zone) at the parent zone or registrar. Otherwise the name is left pointing at servers that no longer answer for it, a lame delegation (NIST SP 800-81r3, section 3.6).
+
 See [Permissions](permissions.md) for a full list of available permissions and how to assign them through permission templates.
