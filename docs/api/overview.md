@@ -110,5 +110,7 @@ supports. Check it before upgrading either side.
 - [Authentication](authentication.md) - API keys, Basic Auth, request headers
 - [Endpoints](endpoints.md) - endpoint reference and where to find the
   interactive explorer
+- [Managing Zones as Code](infrastructure-as-code.md) - Terraform, scripts with
+  API v2, and tools that write to PowerDNS directly
 - [API Configuration](../configuration/api.md) - enabling the API, web server
   setup, security
