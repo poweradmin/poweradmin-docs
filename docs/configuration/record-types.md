@@ -93,6 +93,22 @@ ignores for AFSDB, so those records could not be served (SQL mode) or saved (API
 A hostname entered on its own still works and takes the subtype from the priority field, or 1.
 A record saved the old way is repaired when you edit it.
 
+### KX records
+
+The content of a `KX` record is the preference followed by the key exchanger's hostname:
+
+| Name | Type | Content |
+|---|---|---|
+| `example.com` | `KX` | `10 kx.example.com` |
+
+Until 4.6.0, 4.5.2, 4.4.4, 4.3.8 and 4.2.9 Poweradmin stored the preference in the priority field,
+which the PowerDNS SQL backends ignore for KX, so in SQL mode PowerDNS could not read those records and
+`pdnsutil check-zone` reported them. A hostname entered on its own still works and takes the preference
+from the priority field, or 10; write a preference of 0 in the content as `0 kx.example.com`. A record
+saved the old way is repaired when you edit it. The API returns KX content as `10 kx.example.com` with
+priority 0, like AFSDB. With the Terraform provider, write the preference in `content`, or update the
+provider to a release that also accepts it in `priority`.
+
 ## Customizing Domain (Forward) Zone Record Types
 
 To customize which record types are available when editing forward zones:
