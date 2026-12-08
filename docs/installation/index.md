@@ -26,4 +26,15 @@ Poweradmin can be installed on various operating systems and with different data
 - [PostgreSQL](../database/postgresql-configuration.md) - Setting up with PostgreSQL
 - [SQLite](../database/sqlite.md) - Setting up with SQLite
 
+## Distribution Packages
+
+Some distributions and community repositories package Poweradmin, but the packages are not maintained by this project and most are far behind the current release:
+
+- **Fedora and EPEL**: version 2.1.7, which no longer gets fixes.
+- **PLD Linux**: version 2.1.5.
+- **Arch User Repository** (`poweradmin`, `poweradmin-git`): old versions; check the package page before using it.
+- **Debian and Ubuntu**: no package. Use the [Debian](debian.md) or [Ubuntu](ubuntu.md) guide.
+
+Do not install Poweradmin from these packages. Use the release tarball, [Composer](composer.md) or the [Docker image](docker.md) instead, and see [Version Support](../getting-started/lifecycle.md) for the supported branches.
+
 Choose the installation method that best fits your environment and requirements.
