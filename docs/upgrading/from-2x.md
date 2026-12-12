@@ -85,7 +85,25 @@ every release in between: you install 4.4.x and run the update scripts it ships,
    the new delete permissions by those fixed numbers, so templates that could edit zones do not
    get the matching delete permission. Re-grant **zone_delete_own** and **zone_delete_others** to
    such templates under **Access > List templates**.
-6. Delete the `install/` directory, then log in.
+6. MySQL and PostgreSQL only, with the scripts of 4.4.4 or older: the `4.0.0` script fails on a foreign
+   key when 2.x data points at something that was deleted. Two cases, each with a check to run
+   before the script and a fix for every row it lists:
+
+    ```sql
+    -- Zones whose zone template was deleted (breaks zone_template_sync)
+    SELECT z.id, z.name FROM zones z
+    LEFT JOIN zone_templ zt ON zt.id = z.zone_templ_id
+    WHERE z.zone_templ_id > 0 AND zt.id IS NULL;
+    UPDATE zones SET zone_templ_id = 0 WHERE id = <id>;
+
+    -- Zone templates whose owner was deleted (breaks fk_zone_templ_users)
+    SELECT t.id, t.name FROM zone_templ t
+    LEFT JOIN users u ON u.id = t.owner
+    WHERE t.owner != 0 AND u.id IS NULL;
+    UPDATE zone_templ SET owner = 0 WHERE id = <id>;
+    ```
+
+7. Delete the `install/` directory, then log in.
 
 ## After the upgrade
 
