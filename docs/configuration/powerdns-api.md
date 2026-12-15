@@ -349,13 +349,16 @@ From 4.5.0, the zone, add record, bulk add and edit record pages warn in API bac
 mode. They list the affected records and flag content you type that contains a backslash. The
 save still goes ahead.
 
-Until PowerDNS fixes this, edit these records with `pdnsutil`, for example:
+The warning shows only when the server version is below 5.1.8 or cannot be read. On 5.1.8 and
+later, and on 5.2.0 and later, it is hidden.
+
+On an affected server, edit these records with `pdnsutil`, for example:
 
 ```bash
 pdnsutil rrset replace example.com. txt.example.com. TXT 3600 '"a\\b"'
 ```
 
-PowerDNS Auth 5.1.7 and earlier 5.1.x releases still have the bug. The fix is in 5.2.0, first released in 5.2.0-alpha1.
+PowerDNS Auth 5.1.7 and earlier 5.1.x releases still have the bug. The fix is in 5.1.8 and 5.2.0.
 
 ### Known Issue: LUA Records Refused on PowerDNS Auth 5.1
 
