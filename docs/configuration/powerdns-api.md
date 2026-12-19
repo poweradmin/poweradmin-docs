@@ -360,6 +360,11 @@ pdnsutil rrset replace example.com. txt.example.com. TXT 3600 '"a\\b"'
 
 PowerDNS Auth 5.1.7 and earlier 5.1.x releases still have the bug. The fix is in 5.1.8 and 5.2.0.
 
+A related problem remains open in 5.1.8 and 5.2.0-alpha2 (PowerDNS issue 18526). The API alters
+or refuses escaped dots (`\.`) and `\032` in record content such as RP, SOA RNAME and PTR records.
+PowerDNS 4.9 and 5.0 are not affected. Poweradmin shows no warning for this one. In API backend
+mode, edit such records with `pdnsutil` until PowerDNS fixes it.
+
 ### Known Issue: LUA Records Refused on PowerDNS Auth 5.1
 
 PowerDNS Auth 5.1.0 added `enable-lua-record-updates`, which defaults to `no`. While it is off,
