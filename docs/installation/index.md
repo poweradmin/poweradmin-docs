@@ -34,7 +34,8 @@ Some distributions and community repositories package Poweradmin, but the packag
 - **PLD Linux**: version 2.1.5.
 - **Arch User Repository** (`poweradmin`, `poweradmin-git`): old versions; check the package page before using it.
 - **Debian and Ubuntu**: no package. Use the [Debian](debian.md) or [Ubuntu](ubuntu.md) guide.
+- **FreeBSD**: the `dns/poweradmin` port is maintained. See the [FreeBSD](freebsd.md) guide.
 
-Do not install Poweradmin from these packages. Use the release tarball, [Composer](composer.md) or the [Docker image](docker.md) instead, and see [Version Support](../getting-started/lifecycle.md) for the supported branches.
+Do not install Poweradmin from the outdated packages above. Use the release tarball, [Composer](composer.md) or the [Docker image](docker.md) instead, and see [Version Support](../getting-started/lifecycle.md) for the supported branches.
 
 Choose the installation method that best fits your environment and requirements.
