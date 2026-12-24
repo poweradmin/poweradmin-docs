@@ -99,6 +99,13 @@ type and uptime, and the connectivity of each configured autoprimary. It is show
 users need the `server_status_view` permission, which makes a dedicated monitoring account
 possible without administrator rights.
 
+Since v4.6.0 the page and the dashboard also show PowerDNS's own security status. A yellow warning
+means an upgrade is recommended for security reasons, a red one that the running version has a known
+security problem and must be upgraded. Both name the running version, and go away once PowerDNS no
+longer reports a problem. The dashboard warning follows the same setting and permission as the page.
+No warning is shown when PowerDNS has no security data, for example because `security-poll-suffix`
+is empty in `pdns.conf`, so its absence does not prove the version is safe.
+
 The same data is available to monitoring systems as `GET /api/v2/server/status`, which uses
 Poweradmin's API keys and permissions instead of the PowerDNS API key. See
 [API Endpoints](../api/endpoints.md#server-status-v450).
