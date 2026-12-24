@@ -149,6 +149,8 @@ get `403` because the status is not tied to a zone. The endpoint does not depend
 `interface.show_pdns_status`.
 
 - `?metrics=uptime,udp-queries` returns only the named metrics
+- `?metrics=security-status` returns PowerDNS's own security status as a string: `"0"` no data,
+  `"1"` OK, `"2"` upgrade recommended for security reasons, `"3"` upgrade mandatory
 - `?include=slaves` also probes the configured autoprimary servers, which is slower. It needs
   `supermaster_view` as well, since it lists their addresses
 - `501` means the PowerDNS API is not configured, `503` means PowerDNS is not reachable, so a
