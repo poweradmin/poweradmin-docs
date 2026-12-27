@@ -24,6 +24,7 @@ exceeds the recommended requirements.
         - `pdo-pgsql`
         - `pdo-sqlite`
     - `ldap` (optional)
+    - `gmp` (optional, recommended with SAML)
 - **Database**: MariaDB 10.6+, MySQL 8.x, PostgreSQL, or SQLite
 - **PowerDNS**: PowerDNS Authoritative Server 4.x or 5.x, tested from 4.5
 - **Web Server**: Apache or NGINX

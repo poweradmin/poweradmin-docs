@@ -42,6 +42,10 @@ From 4.5.2 and 4.6.0 these advertised URLs are also what an incoming message is 
 
 Earlier versions derived the host from the web server's `SERVER_NAME` when this was empty. That fallback was removed in 4.2.6, 4.3.5, 4.4.1 and 4.5.0; on earlier releases of those lines the host is still derived from the request. After the removal: under the official Docker image (FrankenPHP/Caddy) and under Apache's default `UseCanonicalName Off`, `SERVER_NAME` comes from the client's `Host` header, so a forged header could advertise an attacker's ACS URL to an IdP that consumes SP metadata dynamically.
 
+### Install `ext-gmp` for SAML
+
+The PHP `gmp` extension is optional but recommended when SAML is on. The signature code behind SAML (phpseclib, through xmlseclibs) does its big-number work in GMP when it is loaded. Without it, a signed message that embeds a certificate can take much longer to process, which a hostile sender could use to tie up PHP workers. With `gmp` loaded the cost is negligible. The official Docker image includes it from 4.2.9, 4.3.8, 4.4.4, 4.5.2 and 4.6.0.
+
 ### HTTPS for the ACS URL *(v4.6.0+)*
 
 From 4.6.0 Poweradmin accepts a SAML response only as the answer to a sign-in started from the same browser. The request id travels in a short-lived `__Host-saml_flow` cookie, which browsers only keep over HTTPS (or on `localhost`), because the identity provider's POST to `/saml/acs` arrives without the session cookie.
