@@ -63,5 +63,5 @@ jobs:
         if: always()
         run: |
           python3 scripts/check_docker_env.py \
-            --entrypoint poweradmin/docker-entrypoint.sh \
+            --entrypoint poweradmin/docker-entrypoint.sh poweradmin/docker/scripts \
             --docs poweradmin/DOCKER.md

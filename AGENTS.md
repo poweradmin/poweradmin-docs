@@ -4,7 +4,7 @@ This file guides coding agents and contributors working in this repository.
 
 ## Project
 
-Source of the Poweradmin documentation, published at https://docs.poweradmin.org. It is built with MkDocs and the Material theme from `docs/` and `mkdocs.yml`. The site has no version selector: it documents the newest Poweradmin release line, so note which release introduced a feature when it matters. Verify claims against the Poweradmin source (https://github.com/poweradmin/poweradmin): `lib/Version.php` for the current version, `config/settings.defaults.php` for defaults, `sql/` for when a table or column appeared, and `docker-entrypoint.sh` for what the container does with its environment variables.
+Source of the Poweradmin documentation, published at https://docs.poweradmin.org. It is built with MkDocs and the Material theme from `docs/` and `mkdocs.yml`. The site has no version selector: it documents the newest Poweradmin release line, so note which release introduced a feature when it matters. Verify claims against the Poweradmin source (https://github.com/poweradmin/poweradmin): `lib/Version.php` for the current version, `config/settings.defaults.php` for defaults, `sql/` for when a table or column appeared, and `docker-entrypoint.sh` with `docker/scripts/` for what the container does with its environment variables.
 
 ## Commands
 
@@ -20,7 +20,7 @@ npx markdownlint-cli2             # house-style rules, blocking in CI
 - `docs/`: all pages. Sections are Getting Started, What's New (`whats-new/`), Installation, Configuration, User Guide, Operations (`maintenance/`, `operations/`, `advanced/`, `troubleshooting/`), Upgrading (`upgrading/`), Migrating (`migrating/`), API Reference (`api/`), Contributing. Nav section names do not always match directory names.
 - `mkdocs.yml`: site config and nav. Every page under `docs/` must be in the nav.
 - `build.sh`: local mirror of the CI build.
-- `scripts/`: `check_nav.py` (nav and files agree), `check_site_paths.py` (local `src`/`href` in the built site resolve), `gen_settings_reference.py` (generates the settings reference), `check_docker_env.py` (compares `docker-entrypoint.sh` with `DOCKER.md`).
+- `scripts/`: `check_nav.py` (nav and files agree), `check_site_paths.py` (local `src`/`href` in the built site resolve), `gen_settings_reference.py` (generates the settings reference), `check_docker_env.py` (compares `docker-entrypoint.sh` and `docker/scripts/` with `DOCKER.md`).
 - `.markdownlint-cli2.jsonc`, `.lycheeignore`: lint rule selection and link-check exclusions.
 - `.github/workflows/`: `deploy.yml` (push to `main`: markdownlint, strict build, deploy), `validate.yml` (branches and PRs), `links.yml` (weekly lychee link check), `drift.yml` (weekly, non-blocking drift check against the Poweradmin source).
 - `docs/css/extra.css`: custom styling, including blockquote callouts. Swagger UI and GLightbox are vendored under `docs/assets/vendor/` (versions in `README.md`).
