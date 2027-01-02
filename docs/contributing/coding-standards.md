@@ -9,7 +9,8 @@ Poweradmin follows a set of coding standards based on PSR-12 with some project-s
    - Excludes the `PSR12.Classes.OpeningBraceSpace` rule
    - Line length set to 250 characters (instead of the PSR-12 default)
 3. **Autoloading**: PSR-4 (as specified in `composer.json`)
-4. **Type hints and return types**: required on all methods
+4. **Type hints and return types**: required on all methods. Return types on arrow functions are
+   optional. In new code, skip docblock tags that only repeat the native type
 
 The rules live in `phpcs.xml` at the repository root.
 

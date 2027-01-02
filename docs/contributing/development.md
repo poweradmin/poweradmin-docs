@@ -187,6 +187,8 @@ Write them so they can be applied more than once, using `INSERT IGNORE` or
 2. **Testing**: add tests for new functionality and make sure the existing ones pass
 3. **Documentation**: user-visible changes deserve a pull request against the
    [poweradmin-docs](https://github.com/poweradmin/poweradmin-docs) repository
+4. **Bulk refactoring and AI tools**: open an issue before any bulk or automated refactoring, and read the
+   [rules on AI and automated tools](https://github.com/poweradmin/poweradmin/blob/master/CONTRIBUTING.md#use-of-ai-and-automated-tools)
 
 ### Attribution policy
 
